@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#17172a">
+<title>Fate / Servant Forge</title>
+<style>
+:root{color-scheme:dark;--bg:#10111d;--panel:#1b1c2c;--panel2:#25263a;--border:#41415a;--text:#f4f1fa;--muted:#b6aec8;--accent:#8060b5;--gold:#e6c77e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:900px;margin:auto;padding:18px 14px 45px}.hero{padding:25px 15px;text-align:center;border:1px solid #72558c;border-radius:15px;background:linear-gradient(120deg,#17172a,#3b254c);margin-bottom:20px}
+.eyebrow{font-size:11px;letter-spacing:3px;color:#d6c2f0}.hero h1{font-size:clamp(27px,6vw,42px);letter-spacing:2px;margin:8px 0;color:#fff}.hero p{margin:0;color:#d6c2f0;font-size:12px;letter-spacing:2px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:16px 0}.topline h2{font-size:19px;margin:0}.muted{color:var(--muted);font-size:13px}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:16px;margin:14px 0}
+.section{font-size:14px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;margin:0 0 13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.classes{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:0 0 5px}
+input,select,textarea{width:100%;min-width:0;background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:10px;color:var(--text);font:inherit}
+textarea{resize:vertical}button{font:inherit;cursor:pointer}.classbtn,.btn{border:1px solid var(--border);border-radius:8px;padding:10px 8px;background:var(--panel2);color:var(--text);font-weight:700}
+.classbtn{font-size:12px}.classbtn.active{background:#493568;border-color:#b99ce5}.btn.primary{background:#8060b5;border-color:#8060b5;color:white}.btnrow{display:flex;gap:9px;flex-wrap:wrap}.btnrow .btn{flex:1}
+.rankrow{display:grid;grid-template-columns:1fr 110px;gap:12px;align-items:center;margin:10px 0}
+.skillbox{background:var(--panel2);border:1px solid var(--border);border-radius:9px;padding:11px;margin:9px 0}
+.skillhead{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;margin-bottom:9px}
+.preview{background:linear-gradient(145deg,#15182b,#27213c);color:#fff;border:1px solid #66557f;border-radius:14px;padding:18px}
+.gold{color:var(--gold)}.smallcaps{font-size:10px;letter-spacing:2px;color:#c6b6e2}.previewgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;font-size:14px}.previewstat{background:#ffffff0b;border:1px solid #ffffff25;border-radius:8px;padding:9px}
+.previewline{border-top:1px solid #ffffff30;padding-top:13px;margin-top:14px}.preview .skillbox{background:#ffffff0b;border-color:#ffffff25}
+#portraitpreview,#pimage{max-width:100%;max-height:350px;object-fit:contain;border-radius:10px;margin-top:12px}
+.hidden{display:none!important}.status{text-align:center;font-size:12px;color:var(--muted);margin-top:10px}
+@media(min-width:650px){.classes{grid-template-columns:repeat(5,minmax(0,1fr))}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:420px){main{padding:12px 10px 35px}.panel{padding:13px}.classes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media print{body{background:white;color:#111}.panel:not(.printpanel){display:none}.hero,.topline,button,#editor{display:none!important}main{max-width:none;padding:0}.preview{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<main>
+<header class="hero"><div class="eyebrow">THE THRONE OF HEROES</div><h1>SERVANT FORGE</h1><p>FATE / ORIGINAL SERVANT GENERATOR</p></header>
+<div class="topline"><div><h2>Create your Heroic Spirit</h2><div class="muted">Every legend begins with a name.</div></div><button class="btn" id="reset">Reset</button></div>
+<div id="editor">
+<section class="panel"><h3 class="section">01 — Class Selection</h3><div id="classes" class="grid classes"></div><p class="muted">Select the Servant's primary class.</p></section>
+<section class="panel">
+<h3 class="section">02 — Identity</h3>
+<div class="grid">
+<div><label for="master">Master Name</label><input id="master" placeholder="Your name"></div>
+<div><label for="name">Servant Name / True Name</label><input id="name" placeholder="e.g. King Arthur"></div>
+<div><label for="height">Height</label><input id="height" placeholder="e.g. 175 cm"></div>
+<div><label for="weight">Weight</label><input id="weight" placeholder="e.g. 65 kg"></div>
+<div><label for="gender">Gender</label><select id="gender"><option>Male</option><option>Female</option><option>Other</option><option>Unknown</option></select></div>
+<div><label for="alignment">Alignment</label><select id="alignment"><option>Lawful Good</option><option>Neutral Good</option><option>Chaotic Good</option><option>Lawful Neutral</option><option>True Neutral</option><option>Chaotic Neutral</option><option>Lawful Evil</option><option>Neutral Evil</option><option>Chaotic Evil</option></select></div>
+<div><label for="origin">Origin / Mythology</label><input id="origin" placeholder="e.g. Arthurian Legend, Greek Mythology"></div>
+<div><label for="attribute">Attribute</label><select id="attribute"><option>Man</option><option>Earth</option><option>Sky</option><option>Star</option><option>Beast</option></select></div>
+</div>
+<div style="margin-top:12px"><label for="profile">Character Background / Biography</label><textarea id="profile" rows="4" placeholder="Describe your Servant's history, personality, legends, and motivations..."></textarea></div>
+</section>
+<section class="panel"><h3 class="section">03 — Parameters</h3><p class="muted">Choose a rank for each parameter. EX represents an exceptional value beyond the normal scale.</p><div id="stats"></div></section>
+<section class="panel"><h3 class="section">04 — Class Skills</h3><div id="classskills"></div><button class="btn" id="addclass">+ Add Class Skill</button></section>
+<section class="panel"><h3 class="section">05 — Personal Skills</h3><div id="personalskills"></div><button class="btn" id="addpersonal">+ Add Personal Skill</button></section>
+<section class="panel">
+<h3 class="section">06 — Noble Phantasm</h3>
+<div><label for="npname">Noble Phantasm Name</label><input id="npname" placeholder="The name of your ultimate legend"></div>
+<div style="margin-top:10px"><label for="npruby">True Name / Reading</label><input id="npruby" placeholder="Optional alternate reading"></div>
+<div class="grid" style="margin-top:10px">
+<div><label for="nprank">Rank</label><select id="nprank"></select></div>
+<div><label for="nptype">Type</label><select id="nptype"><option>Anti-Unit</option><option>Anti-Army</option><option>Anti-Fortress</option><option>Anti-Country</option><option>Anti-World</option><option>Anti-Concept</option><option>Support</option><option>Barrier</option><option>Reality Marble</option><option>Unknown</option></select></div>
+</div>
+<div style="margin-top:10px"><label for="npdesc">Noble Phantasm Description</label><textarea id="npdesc" rows="4" placeholder="Explain its legend, abilities, effects, and limitations..."></textarea></div>
+</section>
+<section class="panel">
+<h3 class="section">07 — Summoning Catalyst</h3>
+<div><label for="catalyst">Catalyst Name</label><input id="catalyst" placeholder="e.g. A fragment of an ancient sword"></div>
+<div class="grid" style="margin-top:10px">
+<div><label for="catalystorigin">Catalyst Origin</label><input id="catalystorigin" placeholder="e.g. Avalon, Camelot"></div>
+<div><label for="catalysttype">Catalyst Type</label><select id="catalysttype"><option>Relic</option><option>Artifact</option><option>Weapon Fragment</option><option>Personal Belonging</option><option>Bloodline / Living Connection</option><option>Written Record</option><option>Other</option></select></div>
+</div>
+<div style="margin-top:10px"><label for="catalystdesc">Catalyst Description</label><textarea id="catalystdesc" rows="3" placeholder="Describe the item and why it can summon this Servant..."></textarea></div>
+</section>
+<section class="panel"><h3 class="section">08 — Appearance</h3><label for="portrait">Upload Servant Portrait</label><input id="portrait" type="file" accept="image/*"><p class="muted">Optional. Your image appears in the profile preview.</p><img id="portraitpreview" class="hidden" alt="Portrait preview"></section>
+</div>
+<section class="panel printpanel">
+<h3 class="section">08 — Summoning Profile</h3>
+<div class="preview" id="preview">
+<div style="display:flex;justify-content:space-between;gap:12px">
+<div><div class="smallcaps">HOLY GRAIL WAR · SERVANT RECORD</div><div class="gold" style="font-size:30px;font-weight:900;margin-top:8px" id="pname">UNKNOWN</div><div id="pclass">SABER</div></div>
+<div style="text-align:right"><div class="smallcaps">ALIGNMENT</div><div id="palign">Lawful Good</div></div>
+</div>
+<img id="pimage" class="hidden" alt="Servant artwork">
+<div class="previewgrid" style="margin-top:16px">
+<div><div class="smallcaps">MASTER</div><div id="pmaster">Unknown</div></div><div><div class="smallcaps">GENDER</div><div id="pgender">Male</div></div>
+<div><div class="smallcaps">HEIGHT / WEIGHT</div><div id="pbody">Unknown</div></div><div><div class="smallcaps">ORIGIN</div><div id="porigin">Unknown</div></div>
+</div>
+<div class="previewline"><div class="smallcaps" style="margin-bottom:9px">PARAMETERS</div><div id="pstats" class="grid three"></div></div>
+<div class="previewline"><div class="smallcaps">CHARACTER PROFILE</div><div id="pprofile" style="white-space:pre-wrap;margin-top:7px;font-size:14px">No biography written.</div></div>
+<div class="previewline"><div class="smallcaps">SUMMONING CATALYST</div><div class="gold" id="pcatalyst" style="font-size:18px;font-weight:800;margin-top:5px">Unspecified</div><div id="pcatalystmeta" style="font-size:12px;margin-top:3px"></div><div id="pcatalystdesc" style="white-space:pre-wrap;font-size:14px;margin-top:7px">No catalyst description.</div></div>
+<div class="previewline"><div class="smallcaps">CLASS SKILLS</div><div id="pclassskills"></div></div>
+<div class="previewline"><div class="smallcaps">PERSONAL SKILLS</div><div id="ppersonalskills"></div></div>
+<div class="previewline"><div class="smallcaps">NOBLE PHANTASM</div><div class="gold" id="pnpname" style="font-size:21px;font-weight:800;margin-top:5px">Unrevealed</div><div id="pnptype" style="font-size:12px;margin-top:3px">Rank — · Type —</div><div id="pnpdesc" style="white-space:pre-wrap;font-size:14px;margin-top:8px">No description written.</div></div>
+<div class="previewline smallcaps" style="text-align:center">END OF SERVANT RECORD</div>
+</div>
+<div class="btnrow" style="margin-top:13px"><button class="btn primary" id="export">↓ Export JSON</button><button class="btn" id="print">Print / Save as PDF</button></div>
+<div class="status" id="status" aria-live="polite">Your profile updates automatically as you edit.</div>
+</section>
+<footer class="muted" style="text-align:center;margin-top:22px">FATE / SERVANT FORGE · FAN-MADE CHARACTER CREATOR</footer>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const classes=['Saber','Archer','Lancer','Rider','Caster','Assassin','Berserker','Ruler','Avenger','Shielder','Moon Cancer','Alter Ego','Foreigner','Pretender','Beast'];
+const ranks=['E','D','C','B','A','A+','A++','A+++','EX'];
+const params=['Strength','Endurance','Agility','Mana','Luck','Noble Phantasm'];
+let chosen='Saber',classSkills=[],personalSkills=[],portrait='';
+const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('classes').innerHTML=classes.map(c=>`<button type="button" class="classbtn ${c===chosen?'active':''}" data-class="${c}">${c}</button>`).join('');
+$('classes').addEventListener('click',e=>{const b=e.target.closest('[data-class]');if(!b)return;chosen=b.dataset.class;document.querySelectorAll('.classbtn').forEach(x=>x.classList.toggle('active',x===b));update()});
+$('stats').innerHTML=params.map((p,i)=>`<div class="rankrow"><strong>${p}</strong><select class="rank" data-param="${p}">${ranks.map(r=>`<option ${r===(i===5?'A':'C')?'selected':''}>${r}</option>`).join('')}</select></div>`).join('');
+$('nprank').innerHTML=ranks.map(r=>`<option>${r}</option>`).join('');
+function readSkills(type){return [...$(type==='class'?'classskills':'personalskills').querySelectorAll('[data-skill]')].map(n=>({name:n.querySelector('.skillname').value,rank:n.querySelector('.skillrank').value,category:n.querySelector('.skillcategory').value,desc:n.querySelector('.skilldesc').value}))}
+function drawSkills(type){const arr=type==='class'?classSkills:personalSkills;$(type==='class'?'classskills':'personalskills').innerHTML=arr.map((s,i)=>`<div class="skillbox" data-skill><div class="skillhead"><span>${type==='class'?'CLASS':'PERSONAL'} SKILL ${i+1}</span><button type="button" data-remove="${type}" data-index="${i}">Remove ×</button></div><input class="skillname" placeholder="Skill name" value="${esc(s.name)}"><div class="grid" style="margin-top:9px"><div><label>Rank</label><select class="skillrank">${ranks.map(r=>`<option ${s.rank===r?'selected':''}>${r}</option>`).join('')}</select></div><div><label>Skill Category</label><input class="skillcategory" placeholder="Optional" value="${esc(s.category)}"></div></div><textarea class="skilldesc" rows="2" style="margin-top:9px" placeholder="Describe the skill...">${esc(s.desc)}</textarea></div>`).join('')||'<p class="muted">No skills added yet.</p>'}
+function addSkill(type){const arr=readSkills(type);if(arr.length>=10){$('status').textContent='Maximum of 10 skills per category.';return}arr.push({name:'',rank:'C',category:'',desc:''});if(type==='class')classSkills=arr;else personalSkills=arr;drawSkills(type)}
+$('addclass').onclick=()=>addSkill('class');$('addpersonal').onclick=()=>addSkill('personal');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-remove]');if(!b)return;const type=b.dataset.remove,arr=readSkills(type);arr.splice(+b.dataset.index,1);if(type==='class')classSkills=arr;else personalSkills=arr;drawSkills(type);update()});
+function getData(){const stats={};document.querySelectorAll('.rank').forEach(s=>stats[s.dataset.param]=s.value);return{class:chosen,master:$('master').value,name:$('name').value,height:$('height').value,weight:$('weight').value,gender:$('gender').value,alignment:$('alignment').value,origin:$('origin').value,attribute:$('attribute').value,profile:$('profile').value,catalyst:{name:$('catalyst').value,origin:$('catalystorigin').value,type:$('catalysttype').value,description:$('catalystdesc').value},parameters:stats,classSkills:readSkills('class'),personalSkills:readSkills('personal'),noblePhantasm:{name:$('npname').value,reading:$('npruby').value,rank:$('nprank').value,type:$('nptype').value,description:$('npdesc').value}}}
+function skillPreview(arr){return arr.length?arr.map(s=>`<div class="skillbox"><strong class="gold">${esc(s.name||'Unnamed Skill')} [${esc(s.rank)}]</strong>${s.category?`<div style="font-size:12px">${esc(s.category)}</div>`:''}<div style="margin-top:5px;font-size:14px">${esc(s.desc||'No description.')}</div></div>`).join(''):'<p class="muted">None recorded.</p>'}
+function update(){const d=getData();$('pname').textContent=d.name||'UNKNOWN';$('pclass').textContent=d.class.toUpperCase();$('palign').textContent=d.alignment;$('pmaster').textContent=d.master||'Unknown';$('pgender').textContent=d.gender;$('pbody').textContent=[d.height,d.weight].filter(Boolean).join(' / ')||'Unknown';$('porigin').textContent=d.origin||'Unknown';$('pprofile').textContent=d.profile||'No biography written.';$('pcatalyst').textContent=d.catalyst.name||'Unspecified';$('pcatalystmeta').textContent=[d.catalyst.type,d.catalyst.origin].filter(Boolean).join(' · ');$('pcatalystdesc').textContent=d.catalyst.description||'No catalyst description.';$('pstats').innerHTML=params.map(p=>`<div class="previewstat"><div class="smallcaps">${p}</div><strong class="gold" style="font-size:20px">${d.parameters[p]}</strong></div>`).join('');$('pclassskills').innerHTML=skillPreview(d.classSkills);$('ppersonalskills').innerHTML=skillPreview(d.personalSkills);$('pnpname').textContent=d.noblePhantasm.name||'Unrevealed';$('pnptype').textContent=`Rank ${d.noblePhantasm.rank} · ${d.noblePhantasm.type}${d.noblePhantasm.reading?' · '+d.noblePhantasm.reading:''}`;$('pnpdesc').textContent=d.noblePhantasm.description||'No description written.'}
+document.addEventListener('input',update);document.addEventListener('change',update);
+$('portrait').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(!f.type.startsWith('image/'))return;const reader=new FileReader();reader.onload=()=>{portrait=reader.result;$('portraitpreview').src=portrait;$('portraitpreview').classList.remove('hidden');$('pimage').src=portrait;$('pimage').classList.remove('hidden');$('status').textContent='Portrait added to your preview.'};reader.readAsDataURL(f)});
+$('export').onclick=()=>{const d=getData();d.portrait=portrait||null;const blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=(d.name||'servant').replace(/[^a-z0-9_-]/gi,'_')+'_servant.json';a.click();URL.revokeObjectURL(url);$('status').textContent='Servant JSON exported.'};
+$('print').onclick=()=>window.print();
+$('reset').onclick=()=>{if(!confirm('Reset your entire Servant profile?'))return;document.querySelectorAll('#editor input:not([type=file]),#editor textarea').forEach(x=>x.value='');$('gender').value='Male';$('alignment').value='Lawful Good';$('attribute').value='Man';$('catalysttype').value='Relic';$('nprank').value='E';$('nptype').value='Anti-Unit';document.querySelectorAll('.rank').forEach(x=>x.value='C');chosen='Saber';document.querySelectorAll('.classbtn').forEach(x=>x.classList.toggle('active',x.dataset.class==='Saber'));classSkills=[];personalSkills=[];drawSkills('class');drawSkills('personal');portrait='';$('portraitpreview').classList.add('hidden');$('pimage').classList.add('hidden');$('portrait').value='';update();$('status').textContent='New Servant record started.'};
+drawSkills('class');drawSkills('personal');update();
+})();
+</script>
+</body>
+</html>
