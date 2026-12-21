@@ -52,8 +52,21 @@ textarea{resize:vertical}button{font:inherit;cursor:pointer}.classbtn,.btn{borde
 <div style="margin-top:12px"><label for="profile">Character Background / Biography</label><textarea id="profile" rows="4" placeholder="Describe your Servant's history, personality, legends, and motivations..."></textarea></div>
 </section>
 <section class="panel"><h3 class="section">03 — Parameters</h3><p class="muted">Choose a rank for each parameter. EX represents an exceptional value beyond the normal scale.</p><div id="stats"></div></section>
-<section class="panel"><h3 class="section">04 — Class Skills</h3><div id="classskills"></div><button class="btn" id="addclass">+ Add Class Skill</button></section>
-<section class="panel"><h3 class="section">05 — Personal Skills</h3><div id="personalskills"></div><button class="btn" id="addpersonal">+ Add Personal Skill</button></section>
+<section class="panel"><h3 class="section">04 — Class Skills</h3>
+<p class="muted">Choose a suggested skill for the selected class, or create your own below.</p>
+<div class="grid" style="grid-template-columns:minmax(0,1fr) auto;align-items:end">
+<div><label for="classpreset">Class skill library</label><select id="classpreset"></select></div>
+<button class="btn" id="addclasspreset" type="button">Add selected</button>
+</div>
+<div id="classskills"></div><button class="btn" id="addclass">+ Create Original Class Skill</button></section>
+<section class="panel"><h3 class="section">05 — Personal Skills</h3>
+<p class="muted">Search the skill library or create an original personal skill.</p>
+<div><label for="personalsearch">Search personal skills</label><input id="personalsearch" placeholder="Search by skill name..."></div>
+<div class="grid" style="grid-template-columns:minmax(0,1fr) auto;align-items:end;margin-top:9px">
+<div><label for="personalpreset">Personal skill library</label><select id="personalpreset"></select></div>
+<button class="btn" id="addpersonalpreset" type="button">Add selected</button>
+</div>
+<div id="personalskills"></div><button class="btn" id="addpersonal">+ Create Original Personal Skill</button></section>
 <section class="panel">
 <h3 class="section">06 — Noble Phantasm</h3>
 <div><label for="npname">Noble Phantasm Name</label><input id="npname" placeholder="The name of your ultimate legend"></div>
@@ -105,17 +118,99 @@ textarea{resize:vertical}button{font:inherit;cursor:pointer}.classbtn,.btn{borde
 const $=id=>document.getElementById(id);
 const classes=['Saber','Archer','Lancer','Rider','Caster','Assassin','Berserker','Ruler','Avenger','Shielder','Moon Cancer','Alter Ego','Foreigner','Pretender','Beast'];
 const ranks=['E','D','C','B','A','A+','A++','A+++','EX'];
+// Concise, fan-made reference descriptions. Users can edit every field after adding.
+const classCatalog={
+'Saber':[
+['Magic Resistance','Reduces the effect of magecraft and magical interference.','Defensive'],
+['Riding','Grants skill in riding mounts and vehicles.','Utility']],
+'Archer':[
+['Independent Action','Allows a Servant to remain active with less support from a Master.','Utility'],
+['Magic Resistance','Reduces the effect of magecraft and magical interference.','Defensive']],
+'Lancer':[['Magic Resistance','Provides resistance against magecraft and magical interference.','Defensive']],
+'Rider':[
+['Riding','Grants exceptional skill in riding mounts and vehicles.','Utility'],
+['Magic Resistance','Provides resistance against magecraft and magical interference.','Defensive']],
+'Caster':[
+['Territory Creation','Allows the creation of a favorable workshop or magical territory.','Utility'],
+['Item Construction','Allows the creation of useful magical tools and items.','Utility']],
+'Assassin':[['Presence Concealment','Makes it easier to conceal one’s presence from others.','Stealth']],
+'Berserker':[['Madness Enhancement','Increases combat ability at the cost of rational thought or communication.','Enhancement']],
+'Ruler':[
+['Magic Resistance','Provides resistance against magecraft and magical interference.','Defensive'],
+['True Name Discernment','Grants insight into the identity and characteristics of other Heroic Spirits.','Detection']],
+'Avenger':[
+['Avenger','Converts resentment and hostility into a source of power.','Enhancement'],
+['Oblivion Correction','Helps preserve memories and grudges that might otherwise fade.','Utility'],
+['Self-Replenishment (Mana)','Gradually replenishes magical energy.','Recovery']],
+'Shielder':[['Guardian of the Shield','A defensive class trait associated with protecting allies.','Defensive']],
+'Moon Cancer':[['Territory Creation','A skill associated with establishing control over a bounded domain.','Utility']],
+'Alter Ego':[['Independent Manifestation','A trait associated with an unusual or composite spiritual existence.','Special']],
+'Foreigner':[['Existence Outside the Domain','A trait associated with existence beyond ordinary human order.','Special']],
+'Pretender':[['Presence Concealment','Can help obscure identity or true nature.','Stealth']],
+'Beast':[['Independent Manifestation','A special ability to manifest without ordinary summoning conditions.','Special']]
+};
+const personalCatalog=[
+['Charisma','Improves the ability to lead, inspire, or coordinate others.','Support'],
+['Battle Continuation','Allows a Servant to keep fighting despite severe setbacks.','Survival'],
+['Protection from Arrows','Provides defensive awareness against projectile attacks.','Defensive'],
+['Eye of the Mind (True)','A calm, experience-based ability to assess danger and choose a response.','Defensive'],
+['Eye of the Mind (False)','An instinctive ability to sense danger and evade it.','Defensive'],
+['Instinct','A heightened intuition for recognizing danger and openings.','Detection'],
+['Bravery','Resists intimidation and supports courage under pressure.','Mental'],
+['Disengage','Allows a Servant to withdraw from an unfavorable engagement and regroup.','Utility'],
+['Mana Burst','Releases magical energy to enhance movement or physical performance.','Enhancement'],
+['Divinity','Represents a connection to divine or supernatural ancestry.','Special'],
+['Clairvoyance','Improves perception across distance or through visual obstacles.','Detection'],
+['Golden Rule','Represents unusually favorable circumstances involving wealth or resources.','Utility'],
+['Magecraft','Provides knowledge and aptitude in magical techniques.','Magic'],
+['Shapeshift','Allows alteration of form or physical appearance.','Transformation'],
+['Military Tactics','Improves planning and coordination in organized combat.','Support'],
+['Mystic Eyes','Grants an unusual supernatural perception through the eyes.','Magic'],
+['Presence Detection','Helps sense nearby beings or concealed presences.','Detection'],
+['Rune Magecraft','Allows the use of runes as a system of magical techniques.','Magic'],
+['Self-Suggestion','Uses mental discipline to influence one’s own state or capabilities.','Mental'],
+['Divine Core','Represents a highly developed divine nature or spiritual foundation.','Special'],
+['Monstrous Strength','Provides extraordinary physical power associated with a monstrous nature.','Enhancement'],
+['Natural Body','Represents an exceptional or unusual physical constitution.','Enhancement'],
+['Rapid Words of Divine Spirit','Allows exceptionally fast magical incantations.','Magic'],
+['Unyielding Will','Maintains resolve and focus under difficult circumstances.','Mental']
+];
 const params=['Strength','Endurance','Agility','Mana','Luck','Noble Phantasm'];
 let chosen='Saber',classSkills=[],personalSkills=[],portrait='';
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 $('classes').innerHTML=classes.map(c=>`<button type="button" class="classbtn ${c===chosen?'active':''}" data-class="${c}">${c}</button>`).join('');
-$('classes').addEventListener('click',e=>{const b=e.target.closest('[data-class]');if(!b)return;chosen=b.dataset.class;document.querySelectorAll('.classbtn').forEach(x=>x.classList.toggle('active',x===b));update()});
+$('classes').addEventListener('click',e=>{const b=e.target.closest('[data-class]');if(!b)return;chosen=b.dataset.class;document.querySelectorAll('.classbtn').forEach(x=>x.classList.toggle('active',x===b));fillPresetLists();update()});
 $('stats').innerHTML=params.map((p,i)=>`<div class="rankrow"><strong>${p}</strong><select class="rank" data-param="${p}">${ranks.map(r=>`<option ${r===(i===5?'A':'C')?'selected':''}>${r}</option>`).join('')}</select></div>`).join('');
 $('nprank').innerHTML=ranks.map(r=>`<option>${r}</option>`).join('');
 function readSkills(type){return [...$(type==='class'?'classskills':'personalskills').querySelectorAll('[data-skill]')].map(n=>({name:n.querySelector('.skillname').value,rank:n.querySelector('.skillrank').value,category:n.querySelector('.skillcategory').value,desc:n.querySelector('.skilldesc').value}))}
+function fillPresetLists(){
+ const cp=$('classpreset');
+ const options=classCatalog[chosen]||[];
+ cp.innerHTML=options.map((s,i)=>`<option value="${i}">${esc(s[0])} — ${esc(s[2])}</option>`).join('')||'<option value="">No standard suggestions for this class</option>';
+ renderPersonalOptions();
+}
+function renderPersonalOptions(){
+ const query=($('personalsearch').value||'').trim().toLowerCase();
+ const filtered=personalCatalog.filter(s=>s[0].toLowerCase().includes(query)||s[2].toLowerCase().includes(query)||s[1].toLowerCase().includes(query));
+ $('personalpreset').innerHTML=filtered.map((s,i)=>`<option value="${personalCatalog.indexOf(s)}">${esc(s[0])} — ${esc(s[2])}</option>`).join('')||'<option value="">No matching skills</option>';
+}
+function addPreset(type){
+ const source=type==='class'?classCatalog[chosen]:personalCatalog;
+ const select=$(type==='class'?'classpreset':'personalpreset');
+ const item=source&&source[Number(select.value)];
+ if(!item){$('status').textContent='Choose an available skill first.';return}
+ const arr=readSkills(type);
+ if(arr.length>=10){$('status').textContent='Maximum of 10 skills per category.';return}
+ arr.push({name:item[0],rank:'C',category:item[2],desc:item[1]});
+ if(type==='class')classSkills=arr;else personalSkills=arr;
+ drawSkills(type);update();
+}
 function drawSkills(type){const arr=type==='class'?classSkills:personalSkills;$(type==='class'?'classskills':'personalskills').innerHTML=arr.map((s,i)=>`<div class="skillbox" data-skill><div class="skillhead"><span>${type==='class'?'CLASS':'PERSONAL'} SKILL ${i+1}</span><button type="button" data-remove="${type}" data-index="${i}">Remove ×</button></div><input class="skillname" placeholder="Skill name" value="${esc(s.name)}"><div class="grid" style="margin-top:9px"><div><label>Rank</label><select class="skillrank">${ranks.map(r=>`<option ${s.rank===r?'selected':''}>${r}</option>`).join('')}</select></div><div><label>Skill Category</label><input class="skillcategory" placeholder="Optional" value="${esc(s.category)}"></div></div><textarea class="skilldesc" rows="2" style="margin-top:9px" placeholder="Describe the skill...">${esc(s.desc)}</textarea></div>`).join('')||'<p class="muted">No skills added yet.</p>'}
 function addSkill(type){const arr=readSkills(type);if(arr.length>=10){$('status').textContent='Maximum of 10 skills per category.';return}arr.push({name:'',rank:'C',category:'',desc:''});if(type==='class')classSkills=arr;else personalSkills=arr;drawSkills(type)}
 $('addclass').onclick=()=>addSkill('class');$('addpersonal').onclick=()=>addSkill('personal');
+$('addclasspreset').onclick=()=>addPreset('class');
+$('addpersonalpreset').onclick=()=>addPreset('personal');
+$('personalsearch').addEventListener('input',renderPersonalOptions);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-remove]');if(!b)return;const type=b.dataset.remove,arr=readSkills(type);arr.splice(+b.dataset.index,1);if(type==='class')classSkills=arr;else personalSkills=arr;drawSkills(type);update()});
 function getData(){const stats={};document.querySelectorAll('.rank').forEach(s=>stats[s.dataset.param]=s.value);return{class:chosen,master:$('master').value,name:$('name').value,height:$('height').value,weight:$('weight').value,gender:$('gender').value,alignment:$('alignment').value,origin:$('origin').value,attribute:$('attribute').value,profile:$('profile').value,catalyst:{name:$('catalyst').value,origin:$('catalystorigin').value,type:$('catalysttype').value,description:$('catalystdesc').value},parameters:stats,classSkills:readSkills('class'),personalSkills:readSkills('personal'),noblePhantasm:{name:$('npname').value,reading:$('npruby').value,rank:$('nprank').value,type:$('nptype').value,description:$('npdesc').value}}}
 function skillPreview(arr){return arr.length?arr.map(s=>`<div class="skillbox"><strong class="gold">${esc(s.name||'Unnamed Skill')} [${esc(s.rank)}]</strong>${s.category?`<div style="font-size:12px">${esc(s.category)}</div>`:''}<div style="margin-top:5px;font-size:14px">${esc(s.desc||'No description.')}</div></div>`).join(''):'<p class="muted">None recorded.</p>'}
@@ -124,8 +219,8 @@ document.addEventListener('input',update);document.addEventListener('change',upd
 $('portrait').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(!f.type.startsWith('image/'))return;const reader=new FileReader();reader.onload=()=>{portrait=reader.result;$('portraitpreview').src=portrait;$('portraitpreview').classList.remove('hidden');$('pimage').src=portrait;$('pimage').classList.remove('hidden');$('status').textContent='Portrait added to your preview.'};reader.readAsDataURL(f)});
 $('export').onclick=()=>{const d=getData();d.portrait=portrait||null;const blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=(d.name||'servant').replace(/[^a-z0-9_-]/gi,'_')+'_servant.json';a.click();URL.revokeObjectURL(url);$('status').textContent='Servant JSON exported.'};
 $('print').onclick=()=>window.print();
-$('reset').onclick=()=>{if(!confirm('Reset your entire Servant profile?'))return;document.querySelectorAll('#editor input:not([type=file]),#editor textarea').forEach(x=>x.value='');$('gender').value='Male';$('alignment').value='Lawful Good';$('attribute').value='Man';$('catalysttype').value='Relic';$('nprank').value='E';$('nptype').value='Anti-Unit';document.querySelectorAll('.rank').forEach(x=>x.value='C');chosen='Saber';document.querySelectorAll('.classbtn').forEach(x=>x.classList.toggle('active',x.dataset.class==='Saber'));classSkills=[];personalSkills=[];drawSkills('class');drawSkills('personal');portrait='';$('portraitpreview').classList.add('hidden');$('pimage').classList.add('hidden');$('portrait').value='';update();$('status').textContent='New Servant record started.'};
-drawSkills('class');drawSkills('personal');update();
+$('reset').onclick=()=>{if(!confirm('Reset your entire Servant profile?'))return;document.querySelectorAll('#editor input:not([type=file]),#editor textarea').forEach(x=>x.value='');$('gender').value='Male';$('alignment').value='Lawful Good';$('attribute').value='Man';$('catalysttype').value='Relic';$('nprank').value='E';$('nptype').value='Anti-Unit';document.querySelectorAll('.rank').forEach(x=>x.value='C');chosen='Saber';document.querySelectorAll('.classbtn').forEach(x=>x.classList.toggle('active',x.dataset.class==='Saber'));classSkills=[];personalSkills=[];$('personalsearch').value='';fillPresetLists();drawSkills('class');drawSkills('personal');portrait='';$('portraitpreview').classList.add('hidden');$('pimage').classList.add('hidden');$('portrait').value='';update();$('status').textContent='New Servant record started.'};
+fillPresetLists();drawSkills('class');drawSkills('personal');update();
 })();
 </script>
 </body>
